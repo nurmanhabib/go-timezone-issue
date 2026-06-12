@@ -1,0 +1,62 @@
+version: "3.9"
+services:
+  db:
+    image: mysql:8.0
+    environment:
+      - MYSQL_ROOT_PASSWORD=secret
+      - MYSQL_DATABASE=testdb
+      - TZ=UTC
+    ports:
+      - "33066:3306"
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-usecret"]
+      timeout: 20s
+      retries: 10
+  
+  app1:
+    build: 
+      context: .
+      dockerfile: Dockerfile
+    environment:
+      - TZ=UTC
+      - DB_DSN=root:secret@tcp(db:3306)/testdb?parseTime=true
+      - APP_PORT=8081
+      - APP_NAME=app1
+    ports:
+      - "8081:8081"
+    command: ["./app1"]
+    depends_on:
+      db:
+        condition: service_healthy
+
+  app2:
+    build: 
+      context: .
+      dockerfile: Dockerfile
+    environment:
+      - TZ=UTC
+      - DB_DSN=root:secret@tcp(db:3306)/testdb?parseTime=true&loc=Local
+      - APP_PORT=8082
+      - APP_NAME=app2
+    ports:
+      - "8082:8082"
+    command: ["./app2"]
+    depends_on:
+      db:
+        condition: service_healthy
+
+  app3:
+    build: 
+      context: .
+      dockerfile: Dockerfile
+    environment:
+      - TZ=UTC
+      - DB_DSN=root:secret@tcp(db:3306)/testdb?parseTime=true&loc=Local
+      - APP_PORT=8083
+      - APP_NAME=app3
+    ports:
+      - "8083:8083"
+    command: ["./app3"]
+    depends_on:
+      db:
+        condition: service_healthy
