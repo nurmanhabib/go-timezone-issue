@@ -1,0 +1,42 @@
+saya ingin membuktikan terkait timezone antara timezone host, timezone app, dan timezone database menggunakan gorm
+
+Tech stack:
+- Docker compose
+- Go
+- Gorm
+- PostgreSQL
+
+Buatkan skenario timezone pada host dan database menggunakan UTC+0, sedangkan pada aplikasi gunakan UTC+7
+
+Skenario pada aplikasi adalah:
+Aplikasi 1:
+1. Inisiasi koneksi database ke gorm
+2. Set timezone aplikasi secara global
+
+Aplikasi 2:
+1. Inisiasi koneksi database ke gorm dengan parameter parseTime=true dan set Local
+2. Set timezone aplikasi secara global (UTC+7)
+
+Aplikasi 3:
+1. Set timezone aplikasi secara global (UTC+7)
+2. Inisiasi koneksi database ke gorm dengan parameter parseTime=true dan set Local
+
+Setiap aplikasi mengakses table yang sama:
+table logs
+id int auto increment
+host varchar
+expected varchar
+timestamp timestamp
+timestamptz timestamptz
+created_at timestamp
+updated_at timestamp
+
+Masing-masing aplikasi memiliki endpoint untuk store data ke table logs, sebut saja POST /logs
+ketika dipanggil akan menulis ke table logs menggunakan time.Now()
+- host diisi dengan host aplikasi ke berapa
+- expected diisi dengan time.Now() format string biasa
+- timestamp dan timestamptz diisi dari time.Now() yang sama sebelumnya
+
+response adalah isi table yang baru saja di insert.
+
+Pada pengujian ini akan membuktikan apakah pengaruh penggunaan parseTime pada gorm, sehingga waktu store data dan retrieve data ke object time.Time sesuai dengan time.Local atau tidak.
