@@ -1,5 +1,7 @@
 # Golang, GORM, & MySQL Timezone Benchmark
 
+![Go Timezone Illustration](docs/illustration_go_timezone.png)
+
 Proyek ini adalah eksperimen untuk menguji behavior *timezone* pada Go (menggunakan GORM) dengan database MySQL, khususnya saat mengolah tipe data waktu (`TIMESTAMP` / `DATETIME`) menggunakan berbagai skenario koneksi dan inisialisasi.
 
 ## Latar Belakang
